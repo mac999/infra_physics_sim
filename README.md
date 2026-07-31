@@ -279,5 +279,7 @@ infra_physics_sim/
 - Dataset splits are made by FEM case, never by point, to avoid leakage.
 
 ## Author
-
 Taewook Kang (laputa99999@gmail.com)
+
+## Reference
+- [Setting Up Isaac Sim and Isaac Lab Robot Simulation Development Environments on NVIDIA DGX Spark](https://daddynkidsmakers.blogspot.com/2026/07/nvidia-dgx-spark-isaac-sim-isaac-lab.html)
