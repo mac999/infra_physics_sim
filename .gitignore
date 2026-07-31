@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+artifacts/
+output/
+examples/
+*.log
+*.mp4
+PRD.md

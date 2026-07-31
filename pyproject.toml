@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "infrasim"
+version = "0.1.0"
+description = "Infra Physics Simulator: physics-ML simulation pipeline and web app for infrastructure AEC models (IFC, LandXML, DXF, FEM, USD, Isaac Sim)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Taewook Kang", email = "laputa99999@gmail.com" }]
+keywords = ["AEC", "BIM", "IFC", "LandXML", "USD", "Isaac Sim", "PINN", "FEM", "digital twin"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "flask",
+    "ezdxf",
+    "ifcopenshell",
+    "trimesh",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.urls]
+Homepage = "https://github.com/mac999/infra_physics_sim"
+Repository = "https://github.com/mac999/infra_physics_sim"
+
+[project.scripts]
+infrasim = "infrasim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["infrasim*"]
+
+[tool.setuptools.package-data]
+"infrasim.webapp" = ["static/*", "static/vendor/*"]
+"infrasim.isaac_ext" = ["exts/infrasim.author/config/*", "exts/infrasim.author/infrasim_author/*"]
+
+[tool.ruff]
+line-length = 100

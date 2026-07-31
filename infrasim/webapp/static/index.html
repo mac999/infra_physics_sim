@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfraSim</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="importmap">
+{ "imports": { "three": "/static/vendor/three.module.js" } }
+</script>
+</head>
+<body data-theme="dark">
+<header id="topbar">
+  <span class="brand">InfraSim</span>
+  <span id="project-name" class="muted"></span>
+  <span class="spacer"></span>
+  <span id="status-chip" class="chip">idle</span>
+  <button id="theme-btn" class="ghost" title="Toggle theme">◐</button>
+</header>
+
+<main id="layout">
+  <aside id="left-panel">
+    <section>
+      <h3>Pipeline</h3>
+      <div class="btn-col">
+        <button class="stage-btn" data-stage="ingest">1 · Ingest</button>
+        <button class="stage-btn" data-stage="usd">2 · USD Scene</button>
+        <button class="stage-btn" data-stage="train.build">3 · Dataset</button>
+        <button class="stage-btn" data-stage="train.fit">4 · Train</button>
+        <button class="stage-btn" data-stage="train.eval">5 · Evaluate</button>
+        <button class="stage-btn" data-stage="simulate">6 · Simulate</button>
+        <button class="stage-btn" data-stage="report">7 · Report</button>
+      </div>
+    </section>
+    <section>
+      <h3>Scenario</h3>
+      <select id="scenario-sel"></select>
+      <div class="row"><label>Time step</label><span id="step-label" class="mono">–</span></div>
+      <input id="time-slider" type="range" min="0" max="0" value="0">
+      <button id="play-btn">▶ Play</button>
+      <div id="scenario-verdict" class="verdict"></div>
+    </section>
+    <section>
+      <h3>Display</h3>
+      <div class="row"><label>Deform scale</label><span id="scale-label" class="mono">×200</span></div>
+      <input id="scale-slider" type="range" min="0" max="600" value="200">
+      <label class="row"><input id="wire-chk" type="checkbox"> Wireframe</label>
+      <label class="row"><input id="cmap-chk" type="checkbox" checked> Deflection colormap</label>
+      <div id="legend"><canvas id="legend-canvas" width="160" height="10"></canvas>
+        <div class="row mono tiny"><span id="legend-min">0</span><span class="spacer"></span><span id="legend-max">0</span></div>
+      </div>
+    </section>
+    <section>
+      <h3>Model</h3>
+      <div id="eval-box" class="mono tiny muted">no evaluation yet</div>
+    </section>
+  </aside>
+
+  <div class="splitter" id="split-left"></div>
+
+  <section id="viewport"><canvas id="gl"></canvas>
+    <div id="view-hint" class="muted tiny">Click an element to inspect · drag to orbit · wheel to zoom</div>
+  </section>
+
+  <div class="splitter" id="split-right"></div>
+
+  <aside id="right-panel">
+    <h3>Properties</h3>
+    <div id="props" class="props"><p class="muted">Nothing selected.</p></div>
+  </aside>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

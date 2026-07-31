@@ -1,0 +1,14 @@
+[package]
+version = "0.1.0"
+title = "InfraSim Scenario Authoring"
+description = "Place loads on infrastructure elements and round-trip scenarios to JSON."
+category = "InfraSim"
+keywords = ["infrasim", "aec", "scenario", "loads"]
+
+[dependencies]
+"omni.usd" = {}
+"omni.kit.uiapp" = {}
+"omni.ui" = {}
+
+[[python.module]]
+name = "infrasim_author"
