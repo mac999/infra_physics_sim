@@ -8,6 +8,8 @@ const state = {
   stepFields: new Map(), curStep: 0, scale: 200, playing: null,
   base: null, geom: null, meshObj: null, maxAbs: 1e-9,
 };
+// neutral grey for elements that do not respond; matches the Isaac renderer
+const NEUTRAL = [0.72, 0.72, 0.72];
 
 // ---------- three.js setup ----------
 const canvas = $("gl");
@@ -102,10 +104,18 @@ async function applyStep(i) {
   for (let v = 0; v < u.length / 3; v++) mx = Math.max(mx, Math.abs(u[v * 3 + 2]));
   state.maxAbs = mx;
   const useC = $("cmap-chk").checked;
+  // colormap only elements that actually respond; others stay neutral
+  const resp = new Uint8Array(pos.length / 3);
+  for (const el of state.meshInfo?.elements ?? []) {
+    const end = el.v_start + el.v_count;
+    let emax = 0;
+    for (let v = el.v_start; v < end; v++) emax = Math.max(emax, Math.abs(u[v * 3 + 2]));
+    if (emax > 0.01 * mx) resp.fill(1, el.v_start, end);
+  }
   for (let v = 0; v < pos.length / 3; v++) {
     for (let k = 0; k < 3; k++) pos[v * 3 + k] = state.base[v * 3 + k] + u[v * 3 + k] * state.scale;
     const t = Math.abs(u[v * 3 + 2]) / mx;
-    const [r, g, b] = useC ? cmap(t) : [0.75, 0.75, 0.75];
+    const [r, g, b] = useC && resp[v] ? cmap(t) : NEUTRAL;
     col[v * 3] = r; col[v * 3 + 1] = g; col[v * 3 + 2] = b;
   }
   state.geom.attributes.position.needsUpdate = true;
@@ -197,6 +207,14 @@ async function selectScenario(name) {
 async function loadProject() {
   state.project = await (await fetch("/api/project")).json();
   $("project-name").textContent = state.project.name;
+  // deform scale comes from the config, not from a hardcoded UI default
+  const ds = state.project.deform_scale;
+  if (ds) {
+    state.scale = ds;
+    $("scale-slider").max = Math.max(+$("scale-slider").max, ds);
+    $("scale-slider").value = ds;
+    $("scale-label").textContent = "×" + ds;
+  }
   const sel = $("scenario-sel");
   sel.innerHTML = state.project.scenarios.map(s => `<option>${s}</option>`).join("");
   if (state.project.eval) {
@@ -216,7 +234,8 @@ async function pollStatus(force) {
   if (s.state === "running" || force) {
     clearTimeout(pollTimer);
     pollTimer = setTimeout(() => pollStatus(false), 1500);
-  } else if (s.state === "done") { await loadProject(); await loadMesh(); }
+  // mesh first: loadProject() applies a step onto the geometry loadMesh() builds
+  } else if (s.state === "done") { await loadMesh(); await loadProject(); }
 }
 
 // ---------- splitters ----------
@@ -238,6 +257,7 @@ initSplitter("split-left", $("left-panel"), 1);
 initSplitter("split-right", $("right-panel"), -1);
 
 // ---------- boot ----------
-await loadProject();
+// mesh first: loadProject() applies a step onto the geometry loadMesh() builds
 await loadMesh();
+await loadProject();
 pollStatus(false);
