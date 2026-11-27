@@ -36,7 +36,7 @@ def run_usd(cfg: dict) -> dict:
                 continue
             tm = trimesh.Trimesh(vertices=meshes[vk], faces=meshes[fk], process=False)
             v2, f2 = trimesh.remesh.subdivide_to_size(tm.vertices, tm.faces, max_edge)
-            meshes[vk] = np.asarray(v2, dtype=np.float32)
+            meshes[vk] = np.asarray(v2, dtype=np.float64)
             meshes[fk] = np.asarray(f2, dtype=np.int32)
 
     with StageRun(out, "usd", {"up_axis": cfg["data"]["usd"]["up_axis"]},

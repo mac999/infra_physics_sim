@@ -29,7 +29,7 @@ def parse_fem_cases(fem_dir: Path, loads_json: Path | None, out: Path):
         cid = f.stem.replace("case_", "")
         rows = list(csv.DictReader(open(f)))
         coords = np.array([[float(r["x"]), float(r["y"]), float(r["z"])] for r in rows],
-                          dtype=np.float32)
+                          dtype=np.float64)
         disp = np.array([[float(r["ux"]), float(r["uy"]), float(r["uz"])] for r in rows],
                         dtype=np.float32)
         arrays[f"{cid}_xyz"] = coords

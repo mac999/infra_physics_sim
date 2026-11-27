@@ -17,7 +17,8 @@ def parse_ifc(path):
     for prod in products:
         try:
             shape = ifcopenshell.geom.create_shape(settings, prod)
-            verts = np.array(shape.geometry.verts, dtype=np.float32).reshape(-1, 3)
+            # float64: projected-CRS coordinates lose mm precision in float32
+            verts = np.array(shape.geometry.verts, dtype=np.float64).reshape(-1, 3)
             faces = np.array(shape.geometry.faces, dtype=np.int32).reshape(-1, 3)
         except Exception:  # noqa: BLE001 — malformed geometry: skip, count, continue
             skipped += 1

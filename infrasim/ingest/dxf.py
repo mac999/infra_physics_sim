@@ -32,7 +32,7 @@ def parse_dxf_dtm(path):
 
         pts = np.array(points, dtype=np.float64)
         tri = Delaunay(pts[:, :2])
-        verts, faces = pts.astype(np.float32), tri.simplices.astype(np.int32)
+        verts, faces = pts.astype(np.float64), tri.simplices.astype(np.int32)
     else:
         raise ValueError(f"no DTM entities in {path}")
 
@@ -52,4 +52,4 @@ def _dedupe(tris):
                 verts.append(v)
             face.append(idx[key])
         faces.append(face)
-    return np.array(verts, dtype=np.float32), np.array(faces, dtype=np.int32)
+    return np.array(verts, dtype=np.float64), np.array(faces, dtype=np.int32)

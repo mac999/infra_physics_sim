@@ -10,7 +10,7 @@ def parse_mesh_json(path):
     elements, meshes = [], {}
     for el in data["elements"]:
         guid = el["guid"]
-        meshes[f"{guid}_v"] = np.array(el["verts"], dtype=np.float32)
+        meshes[f"{guid}_v"] = np.array(el["verts"], dtype=np.float64)
         meshes[f"{guid}_f"] = np.array(el["faces"], dtype=np.int32)
         elements.append({"guid": guid, "class": el.get("class", "Mesh"),
                          "name": el.get("name", ""), "props": el.get("props", {})})
