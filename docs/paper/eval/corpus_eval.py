@@ -79,6 +79,11 @@ for path in sorted(CORPUS.glob("*.ifc")):
         err = np.linalg.norm(rt - src, axis=1) * 1000.0            # mm
         tag = "off" if mode == "auto_center" else "nooff"
         rec[f"vmax_mm_{tag}"] = float(err.max())
+        # post-offset magnitude and float32 ULP, so the observed/ULP ratio
+        # can be recomputed from the result file alone
+        post = np.abs(np.concatenate([w for w in written.values()]))
+        rec[f"coord_max_post_{tag}_m"] = float(post.max())
+        rec[f"ulp_mm_{tag}"] = float(np.spacing(np.float32(post.max())) * 1000.0)
         rec[f"vrms_mm_{tag}"] = float(np.sqrt((err ** 2).mean()))
         # Hausdorff on a capped random subsample to bound cost
         n = len(src)

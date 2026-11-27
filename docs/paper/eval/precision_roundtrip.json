@@ -1,0 +1,26 @@
+{
+ "metric": "max 3D Euclidean vertex error, source float64 vs USD points + origin_offset",
+ "geometry": "20x5 m slab, 0.25 m grid, sinusoidal jitter and relief",
+ "rows": [
+  {
+   "magnitude_m": 1000.0,
+   "vmax_mm_before": 0.04274873284340561,
+   "vmax_mm_after": 0.0004585423914026094
+  },
+  {
+   "magnitude_m": 100000.0,
+   "vmax_mm_before": 5.310350491020518,
+   "vmax_mm_after": 0.00045896688976988857
+  },
+  {
+   "magnitude_m": 200000.0,
+   "vmax_mm_before": 10.859296221332139,
+   "vmax_mm_after": 0.00045952800034579166
+  },
+  {
+   "magnitude_m": 500000.0,
+   "vmax_mm_before": 14.137014155268394,
+   "vmax_mm_after": 0.0004603066501139686
+  }
+ ]
+}
