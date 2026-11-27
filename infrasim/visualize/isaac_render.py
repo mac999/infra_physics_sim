@@ -195,9 +195,9 @@ def _add_lighting(stage):
     from pxr import Gf, UsdGeom, UsdLux
 
     dome = UsdLux.DomeLight.Define(stage, "/World/Lights/Dome")
-    dome.CreateIntensityAttr(800.0)
+    dome.CreateIntensityAttr(300.0)
     key = UsdLux.DistantLight.Define(stage, "/World/Lights/Key")
-    key.CreateIntensityAttr(2500.0)
+    key.CreateIntensityAttr(1200.0)
     key.CreateAngleAttr(1.5)
     UsdGeom.Xformable(key).AddRotateXYZOp().Set(Gf.Vec3f(-40.0, 20.0, 0.0))
 
