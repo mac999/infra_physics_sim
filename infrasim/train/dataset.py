@@ -71,7 +71,10 @@ def build_dataset(ingest_dir: Path, out: Path, split=(0.8, 0.1, 0.1), seed=42) -
         "features": FEATURES, "labels": LABELS,
         "n_rows": int(len(X)), "n_cases": int(len(cases)),
         "split_cases": {k: int(len(v)) for k, v in sets.items()},
-        "valid_range": {f: [float(X[:, i].min()), float(X[:, i].max())]
+        # range of the training split only: the guard compares queries
+        # against what the model was fitted on, not the full reference set
+        "valid_range": {f: [float(X[masks["train"], i].min()),
+                            float(X[masks["train"], i].max())]
                         for i, f in enumerate(FEATURES)},
         "normalize": "zscore",
         "degenerate_features": degenerate,
