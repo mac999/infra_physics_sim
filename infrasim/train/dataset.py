@@ -33,7 +33,9 @@ def build_dataset(ingest_dir: Path, out: Path, split=(0.8, 0.1, 0.1), seed=42) -
         rows_y.append(u)
         case_ids.append(np.full(len(xyz), int(m["id"])))
 
-    X = np.concatenate(rows_x).astype(np.float32)
+    # float64 through normalization; the mean subtraction is what recovers
+    # precision when coordinates come from a projected CRS
+    X = np.concatenate(rows_x).astype(np.float64)
     Y = np.concatenate(rows_y).astype(np.float32)
     cid = np.concatenate(case_ids)
 
@@ -46,9 +48,17 @@ def build_dataset(ingest_dir: Path, out: Path, split=(0.8, 0.1, 0.1), seed=42) -
     sets = {"train": cases[:n_tr], "val": cases[n_tr:n_tr + n_va], "test": cases[n_tr + n_va:]}
     masks = {k: np.isin(cid, v) for k, v in sets.items()}
 
-    # z-score normalization from train split only
-    mu_x, sd_x = X[masks["train"]].mean(0), X[masks["train"]].std(0) + 1e-12
-    mu_y, sd_y = Y[masks["train"]].mean(0), Y[masks["train"]].std(0) + 1e-12
+    # z-score normalization from train split only.
+    # A feature that is constant across the training set has no scale; dividing
+    # by an epsilon turns any query-time deviation into a huge normalized value
+    # and pushes the network far outside its trained range. Keep such features
+    # unscaled (sd = 1) and record them so the guard can report on them.
+    SD_TOL = 1e-9
+    mu_x, sd_x = X[masks["train"]].mean(0), X[masks["train"]].std(0)
+    mu_y, sd_y = Y[masks["train"]].mean(0), Y[masks["train"]].std(0)
+    degenerate = [FEATURES[i] for i in np.where(sd_x < SD_TOL)[0]]
+    sd_x = np.where(sd_x < SD_TOL, 1.0, sd_x)
+    sd_y = np.where(sd_y < SD_TOL, 1.0, sd_y)
 
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
@@ -64,6 +74,7 @@ def build_dataset(ingest_dir: Path, out: Path, split=(0.8, 0.1, 0.1), seed=42) -
         "valid_range": {f: [float(X[:, i].min()), float(X[:, i].max())]
                         for i, f in enumerate(FEATURES)},
         "normalize": "zscore",
+        "degenerate_features": degenerate,
     }
     (out / "dataset_card.json").write_text(json.dumps(card, indent=2))
     return card

@@ -45,8 +45,8 @@ def _fit(cfg, out_root) -> dict:
     ds = np.load(out_root / "train" / "dataset.npz")
     Xn = (ds["X"] - ds["mu_x"]) / ds["sd_x"]
     Yn = (ds["Y"] - ds["mu_y"]) / ds["sd_y"]
-    X = torch.tensor(Xn, device=dev)
-    Y = torch.tensor(Yn, device=dev)
+    X = torch.tensor(Xn, dtype=torch.float32, device=dev)
+    Y = torch.tensor(Yn, dtype=torch.float32, device=dev)
     tr, va = torch.tensor(ds["train"], device=dev), torch.tensor(ds["val"], device=dev)
 
     from infrasim.train.models import make_model, physics_residual_beam
@@ -146,7 +146,8 @@ def _eval(cfg, out_root) -> dict:
     model.to(dev)
 
     te = ds["test"]
-    Xn = torch.tensor((ds["X"][te] - ds["mu_x"]) / ds["sd_x"], device=dev)
+    Xn = torch.tensor((ds["X"][te] - ds["mu_x"]) / ds["sd_x"],
+                     dtype=torch.float32, device=dev)
     with torch.no_grad():
         pred = model(Xn).cpu().numpy() * ds["sd_y"] + ds["mu_y"]
     true = ds["Y"][te]
