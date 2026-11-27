@@ -13,7 +13,7 @@ DEFAULTS = {
         "mesh_json": [],  # direct mesh input (supplementary path)
         "fem_cases": {"dir": "", "mapping": "", "loads_json": ""},
         "georef": {"crs": "", "origin_mode": "auto_center"},
-        "usd": {"up_axis": "Z", "units_m": 1.0},
+        "usd": {"up_axis": "Z", "units_m": 1.0, "max_props_per_element": 0},
     },
     "train": {
         "dataset": {"query_points": "fem_nodes", "split": [0.8, 0.1, 0.1], "normalize": "zscore"},

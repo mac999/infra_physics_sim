@@ -47,21 +47,30 @@ def run_usd(cfg: dict) -> dict:
         offset[2] = 0.0  # keep true elevations
 
         scene_path = out / "scene.usda"
-        _write_usd(scene_path, elements, meshes, offset, cfg)
+        n_prims, n_written, n_dropped = _write_usd(
+            scene_path, elements, meshes, offset, cfg)
         run.add_output(scene_path)
 
         viewer = _viewer_mesh(elements, meshes, offset)
         (out / "viewer_mesh.json").write_text(json.dumps(viewer))
         run.add_output(out / "viewer_mesh.json")
         run.meta["origin_offset"] = offset.tolist()
+        run.meta["props_written"] = n_written
+        run.meta["props_dropped"] = n_dropped
 
     return {"scene": str(scene_path), "origin_offset": offset.tolist(),
-            "n_elements": len(elements)}
+            "n_elements": len(elements), "n_prims": n_prims,
+            "props_written": n_written, "props_dropped": n_dropped}
 
 
 def _write_usd(path, elements, meshes, offset, cfg):
+    """Write the USD scene; returns (n_prims, props_written, props_dropped)."""
     from pxr import Gf, Sdf, Usd, UsdGeom
 
+    # cap 0 (default) keeps every property; any cap drops data, so the number
+    # dropped is counted and reported rather than lost silently
+    cap = int(cfg["data"]["usd"].get("max_props_per_element", 0))
+    n_prims = n_written = n_dropped = 0
     stage = Usd.Stage.CreateNew(str(path))
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, cfg["data"]["usd"]["units_m"])
@@ -83,12 +92,18 @@ def _write_usd(path, elements, meshes, offset, cfg):
         mesh.CreateFaceVertexCountsAttr([3] * len(faces))
         mesh.CreateFaceVertexIndicesAttr(faces.flatten().tolist())
         prim = mesh.GetPrim()
+        n_prims += 1
         prim.SetCustomDataByKey("ifc_guid", guid)
         prim.SetCustomDataByKey("ifc_class", el["class"])
-        for k, v in list(el.get("props", {}).items())[:64]:
+        items = list(el.get("props", {}).items())
+        kept = items if cap <= 0 else items[:cap]
+        n_written += len(kept)
+        n_dropped += len(items) - len(kept)
+        for k, v in kept:
             prim.SetCustomDataByKey(f"pset:{k}", v)
 
     stage.GetRootLayer().Save()
+    return n_prims, n_written, n_dropped
 
 
 def _viewer_mesh(elements, meshes, offset):
